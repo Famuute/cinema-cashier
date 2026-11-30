@@ -1,5 +1,4 @@
 // ===================================================
-// CinemaCashier - Progress 2: kerangka menu utama
 // Aplikasi kasir tiket bioskop berbasis console (TypeScript)
 // ===================================================
 
@@ -9,7 +8,7 @@ import * as readlineSync from "readline-sync";
 // ---------- STRUKTUR DATA ----------
 
 // bentuk data satu tiket (ini entitas utama program kita)
-interface Tiket {
+interface Ticket {
   id: string;            // kode unik tiket, contoh: TKT-001
   movieTitle: string;     // film yang ditonton
   studioType: string;   // Reguler / Sweetbox / VIP
@@ -21,9 +20,9 @@ interface Tiket {
 // ---------- FUNGSI ----------
 
 // Fungsi 1: hitung total harga tiket, hasilnya berupa number
-function calculateTotal(studioType: string, tickets: number): number {
+function calculateTotal(studioType: string, quantity: number): number {
   // kalau jumlah nggak masuk akal, langsung balikin 0
-  if (tickets <= 0 || Number.isNaN(tickets)) {
+  if (quantity <= 0 || Number.isNaN(quantity)) {
     return 0;
   }
 
@@ -45,10 +44,10 @@ function calculateTotal(studioType: string, tickets: number): number {
   }
 
   // total = harga satuan x jumlah tiket
-  let total: number = ticketPrice * tickets;
+  let total: number = ticketPrice * quantity;
 
   // beli 5 tiket atau lebih dapat diskon 10%
-  if (tickets >= 5) {
+  if (quantity >= 5) {
     total -= total * 0.1;
   }
 
@@ -56,8 +55,8 @@ function calculateTotal(studioType: string, tickets: number): number {
 }
 
 // Fungsi 2: ubah angka jadi tulisan rupiah, contoh 35000 jadi "Rp35.000"
-function formatRupiah(angka: number): string {
-  return "Rp" + angka.toLocaleString("id-ID");
+function formatRupiah(amount: number): string {
+  return "Rp" + amount.toLocaleString("id-ID");
 }
 
 // Fungsi 3: cetak tampilan menu utama (nggak ngembaliin apa-apa, jadi void)
@@ -75,61 +74,134 @@ function showMenu(): void {
 }
 
 // Fungsi 4: cek apakah input menu valid (angka bulat 0 sampai 5), hasilnya true/false
-function validasiPilihanMenu(input: string): boolean {
+function validateMenuChoice(input: string): boolean {
   // buang spasi di depan dan belakang
-  const teks: string = input.trim();
+  const text: string = input.trim();
 
   // input kosong dianggap salah
-  if (teks === "") {
+  if (text === "") {
     return false;
   }
 
   // kalau bukan angka (misal huruf), dianggap salah
-  const angka: number = Number(teks);
-  if (Number.isNaN(angka)) {
+  const value: number = Number(text);
+  if (Number.isNaN(value)) {
     return false;
   }
 
   // harus bulat dan ada di rentang menu
-  return Number.isInteger(angka) && angka >= 0 && angka <= 5;
+  return Number.isInteger(value) && value >= 0 && value <= 5;
 }
 
 // Fungsi 5: tampilkan semua tiket pakai perulangan
-function tampilkanDaftarTiket(daftar: Tiket[]): void {
+function showTicketList(tickets: Ticket[]): void {
   // kalau datanya kosong, kasih pesan saja
-  if (daftar.length === 0) {
+  if (tickets.length === 0) {
     console.log("No ticket data yet.\n");
     return;
   }
 
-  let totalPendapatan: number = 0; // dijumlahkan sambil looping
+  let totalIncome: number = 0; // dijumlahkan sambil looping
 
-  for (const tiket of daftar) {
-    const status: string = tiket.isPaid ? "Paid" : "Not Paid";
-    let catatan: string = "";
+  for (const ticket of tickets) {
+    const status: string = ticket.isPaid ? "Paid" : "Not Paid";
+    let note: string = "";
 
     // Cek apakah tiket belum dibayar
-    if (!tiket.isPaid) {
+    if (!ticket.isPaid) {
       // Cek apakah tagihannya besar
-      if (tiket.totalPrice > 100000) {
-        catatan = " (Big bill!)";
+      if (ticket.totalPrice > 100000) {
+        note = " (Big bill!)";
       }
     }
 
     console.log(
-      `${tiket.id} | ${tiket.movieTitle} | ${tiket.studioType} | ` +
-        `${tiket.quantity} tiket | ${formatRupiah(tiket.totalPrice)} | ${status}${catatan}`
+      `${ticket.id} | ${ticket.movieTitle} | ${ticket.studioType} | ` +
+        `${ticket.quantity} tickets | ${formatRupiah(ticket.totalPrice)} | ${status}${note}`
     );
-    totalPendapatan += tiket.totalPrice; // tambahkan ke total
+    totalIncome += ticket.totalPrice; // tambahkan ke total
   }
 
-  console.log(`\nTotal Income: ${formatRupiah(totalPendapatan)}\n`);
+  console.log(`\nTotal Income: ${formatRupiah(totalIncome)}\n`);
 }
 
-// ---------- DATA AWAL (SEED) ----------
+// Fungsi 6: tambah tiket baru (create)
+function addTicket(tickets: Ticket[]): void {
+  console.log("--- Add new Ticket ---");
+
+  // ID baru = nomor terbesar +1
+  let largestNumber: number = 0;
+  for (const t of tickets) {
+    largestNumber = Math.max(largestNumber, Number(t.id.replace("TKT-", "")));
+  }
+  const newId: string = "TKT-" + String(largestNumber + 1).padStart(3, "0");
+
+  // judul film, ulangi sampai terisi
+  let title: string;
+  do {
+    title = readlineSync.question("Movie title: ").trim();
+    if (title === "") {
+      console.log("Title cannot be empty!");
+    }
+  } while (title === "");
+
+  // studio, pilih 1-3
+  const studioList: string[] = ["Reguler", "Sweetbox", "VIP"];
+  let studio: string = "";
+  do {
+    const choice: number = Number(readlineSync.question("Studio (1 Reguler, 2 Sweetbox, 3 VIP): "));
+    studio = studioList[choice - 1] || "";
+    if (studio === "") {
+      console.log("Choose 1, 2, or 3!");
+    }
+  } while (studio === "");
+
+  // jumlah ticket, dicek bertahap: angka, bulat, lebih dari 0
+  let quantity: number = 0;
+  do {
+    const value: number = Number(readlineSync.question("Number of tickets: "));
+    if (!Number.isNaN(value)) {
+      if (Number.isInteger(value)) {
+        if (value > 0) {
+          quantity = value;
+        } else {
+          console.log("Must be greater than 0!");
+        }
+      } else {
+        console.log("Must be a whole number!");
+      }
+    } else {
+      console.log("Must be a number!");
+    }
+  } while (quantity === 0);
+
+  // sudah bayar, y atau n
+  let answer: string;
+  let isAnswerValid: boolean;
+  do {
+    answer = readlineSync.question("Already paid? (y/n): ").trim().toLowerCase();
+    isAnswerValid = answer === "y" || answer === "n";
+    if (!isAnswerValid) {
+      console.log("Answer y or n!");
+    }
+  } while (!isAnswerValid);
+
+  // simpan tiket baru
+  const newTicket: Ticket = {
+    id: newId,
+    movieTitle: title,
+    studioType: studio,
+    quantity: quantity,
+    totalPrice: calculateTotal(studio, quantity),
+    isPaid: answer === "y",
+  };
+  tickets.push(newTicket);
+  console.log(`Ticket added! ID: ${newId}, Total: ${formatRupiah(newTicket.totalPrice)}\n`);
+}
+
 
 // 5 data contoh supaya menu "lihat" ada isinya
-const daftarTiket: Tiket[] = [
+const ticketList: Ticket[] = [
   { id: "TKT-001", movieTitle: "Laskar Pelangi", studioType: "Reguler", quantity: 2, totalPrice: calculateTotal("Reguler", 2), isPaid: true },
   { id: "TKT-002", movieTitle: "Pengabdi Setan", studioType: "VIP", quantity: 1, totalPrice: calculateTotal("VIP", 1), isPaid: true },
   { id: "TKT-003", movieTitle: "Dilan 1990", studioType: "Sweetbox", quantity: 2, totalPrice: calculateTotal("Sweetbox", 2), isPaid: false },
@@ -140,32 +212,32 @@ const daftarTiket: Tiket[] = [
 // ---------- PROGRAM UTAMA ----------
 
 function main(): void {
-  let jalan: boolean = true; // selama true, menu terus muncul
+  let isRunning: boolean = true; // selama true, menu terus muncul
 
   // loop menu: berhenti kalau user pilih 0
-  while (jalan) {
+  while (isRunning) {
     showMenu();
     const input: string = readlineSync.question("Choose menu (0-5): ");
 
     // kalau input salah, kasih pesan lalu ulang menu (nggak crash)
-    if (!validasiPilihanMenu(input)) {
+    if (!validateMenuChoice(input)) {
       console.log("Invalid input! Enter a number between 0 and 5.\n");
       continue;
     }
 
-    const pilihan: number = Number(input.trim());
+    const choice: number = Number(input.trim());
 
     // jalankan sesuai menu yang dipilih
-    switch (pilihan) {
+    switch (choice) {
       default:
-      // menu belum diimplementasikan, kasih pesan saja
+        // menu belum diimplementasikan, kasih pesan saja
         console.log("The menu is not yet available.\n");
         break;
       case 1:
-        console.log("The add ticket feature is not yet available (Progress 3).\n");
+        addTicket(ticketList);
         break;
       case 2:
-        tampilkanDaftarTiket(daftarTiket);
+        showTicketList(ticketList);
         break;
       case 3:
         console.log("The ticket modification feature is not yet available (Progress 5).\n");
@@ -178,7 +250,7 @@ function main(): void {
         break;
       case 0:
         console.log("Thank you, see you later!");
-        jalan = false; // loop berhenti
+        isRunning = false; // loop berhenti
         break;
     }
   }
