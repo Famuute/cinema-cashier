@@ -126,7 +126,80 @@ function tampilkanDaftarTiket(daftar: Tiket[]): void {
   console.log(`\nTotal Income: ${formatRupiah(totalPendapatan)}\n`);
 }
 
-// ---------- DATA AWAL (SEED) ----------
+// Fungsi 6: tambah tiket baru (create)
+function addTicket(daftar: Tiket[]):void{
+  console.log("--- Add new Ticket ---");
+
+  // ID baru = nomor terbesar +1
+  let terbesar: number = 0;
+  for (const t of daftar){
+    terbesar = Math.max(terbesar, Number(t.id.replace("TKT-", "")));
+  }
+  const idBaru: string = "TKT-" + String(terbesar + 1).padStart(3, "0");
+
+  //judul film, ulangi sampai terisi
+  let judul: string;
+  do {
+    judul = readlineSync.question("Movie title: ").trim();
+    if (judul === "") {
+      console.log("Title cannot be empty!");
+    }
+  } while (judul === "");
+
+  // studio, pilih 1-3
+  const daftarStudio: string[] = ["Reguler", "Sweetbox", "VIP"];
+  let studio: string = "";
+  do {
+    const pilih: number = Number(readlineSync.question("Studio (1 Reguler, 2 Sweetbox, 3 VIP): "));
+    studio = daftarStudio[pilih - 1] || "";
+    if (studio === "") {
+      console.log("Choose 1, 2, or 3!");
+    }
+  } while (studio === "");
+
+  // jumlah ticket, dicek bertahap: angka, bulat, lebih dari 0
+  let jumlah: number = 0;
+  do {
+    const angka: number = Number(readlineSync.question("Number of tickets: "));
+    if (!Number.isNaN(angka)) {
+      if (Number.isInteger(angka)) {
+        if (angka > 0) {
+          jumlah = angka;
+        } else {
+          console.log("Must be greater than 0!");
+        }
+      } else {
+        console.log("Must be a whole number!");
+      }
+    } else {
+      console.log("Must be a number!");
+    }
+  } while (jumlah === 0);
+
+  // sudah bayar, y atau n
+  let jawab: string;
+  let jawabOk: boolean;
+  do {
+    jawab = readlineSync.question("Already paid? (y/n): ").trim().toLowerCase();
+    jawabOk = jawab === "y" || jawab === "n";
+    if (!jawabOk) {
+      console.log("Answer y or n!");
+    }
+  } while (!jawabOk);
+
+  //simpan tiket baru
+  const tiketBaru: Tiket = {
+    id: idBaru,
+    movieTitle: judul,
+    studioType: studio,
+    quantity: jumlah,
+    totalPrice: calculateTotal(studio, jumlah),
+    isPaid: jawab === "y",
+  };
+  daftar.push(tiketBaru);
+  console.log(`Ticket added! ID: ${idBaru}, Total: ${formatRupiah(tiketBaru.totalPrice)}\n`);
+}
+
 
 // 5 data contoh supaya menu "lihat" ada isinya
 const daftarTiket: Tiket[] = [
@@ -162,7 +235,7 @@ function main(): void {
         console.log("The menu is not yet available.\n");
         break;
       case 1:
-        console.log("The add ticket feature is not yet available (Progress 3).\n");
+        addTicket(daftarTiket);
         break;
       case 2:
         tampilkanDaftarTiket(daftarTiket);
