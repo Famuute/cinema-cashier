@@ -1,5 +1,4 @@
 // ===================================================
-// CinemaCashier - Progress 2: kerangka menu utama
 // Aplikasi kasir tiket bioskop berbasis console (TypeScript)
 // ===================================================
 
