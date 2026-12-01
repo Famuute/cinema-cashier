@@ -65,7 +65,7 @@ function showMenu(): void {
   console.log("        CINEMA CASHIER");
   console.log("=================================");
   console.log("1. Add ticket");
-  console.log("2. All tickets");
+  console.log("2. View tickets");
   console.log("3. Edit ticket");
   console.log("4. Delete ticket");
   console.log("5. Search ticket");
@@ -93,6 +93,17 @@ function validateMenuChoice(input: string): boolean {
   return Number.isInteger(value) && value >= 0 && value <= 5;
 }
 
+// Fungsi 7: menyesuaikan teks agar tepat selebar kolom (dipotong jika terlalu panjang)
+function formatCell(text: string, width: number): string {
+  // jika teks lebih panjang dari kolom, potong dan beri tanda "..."
+  if (text.length > width - 1) {
+    return text.slice(0, width - 4) + "... ";
+  }
+
+  // jika lebih pendek, tambahkan spasi di kanan sampai selebar kolom
+  return text.padEnd(width, " ");
+}
+
 // Fungsi 5: tampilkan semua tiket pakai perulangan
 function showTicketList(tickets: Ticket[]): void {
   // kalau datanya kosong, kasih pesan saja
@@ -103,7 +114,22 @@ function showTicketList(tickets: Ticket[]): void {
 
   let totalIncome: number = 0; // dijumlahkan sambil looping
 
-  for (const ticket of tickets) {
+  // mencetak judul tabel
+  console.log("--- All Tickets ---");
+  console.log(
+    formatCell("No", 4) +
+      formatCell("ID", 10) +
+      formatCell("Movie Title", 24) +
+      formatCell("Studio", 10) +
+      formatCell("Qty", 5) +
+      formatCell("Total", 13) +
+      "Status"
+  );
+  console.log("-".repeat(80));
+
+  // perulangan for biasa agar nomor urut baris bisa ditampilkan
+  for (let i = 0; i < tickets.length; i++) {
+    const ticket: Ticket = tickets[i];
     const status: string = ticket.isPaid ? "Paid" : "Not Paid";
     let note: string = "";
 
@@ -115,14 +141,107 @@ function showTicketList(tickets: Ticket[]): void {
       }
     }
 
+    // mencetak satu baris tiket sesuai lebar kolom
     console.log(
-      `${ticket.id} | ${ticket.movieTitle} | ${ticket.studioType} | ` +
-        `${ticket.quantity} tickets | ${formatRupiah(ticket.totalPrice)} | ${status}${note}`
+      formatCell(String(i + 1), 4) +
+        formatCell(ticket.id, 10) +
+        formatCell(ticket.movieTitle, 24) +
+        formatCell(ticket.studioType, 10) +
+        formatCell(String(ticket.quantity), 5) +
+        formatCell(formatRupiah(ticket.totalPrice), 13) +
+        status +
+        note
     );
     totalIncome += ticket.totalPrice; // tambahkan ke total
   }
 
-  console.log(`\nTotal Income: ${formatRupiah(totalIncome)}\n`);
+  // mencetak ringkasan di bawah tabel
+  console.log("-".repeat(80));
+  console.log(`Total tickets: ${tickets.length}`);
+  console.log(`Total Income: ${formatRupiah(totalIncome)}\n`);
+}
+
+// Fungsi 8: menampilkan detail lengkap satu tiket
+function showTicketDetail(ticket: Ticket): void {
+  console.log("--- Ticket Detail ---");
+  console.log(`ID           : ${ticket.id}`);
+  console.log(`Movie Title  : ${ticket.movieTitle}`);
+  console.log(`Studio       : ${ticket.studioType}`);
+  console.log(`Quantity     : ${ticket.quantity} tickets`);
+  console.log(`Total Price  : ${formatRupiah(ticket.totalPrice)}`);
+  console.log(`Status       : ${ticket.isPaid ? "Paid" : "Not Paid"}\n`);
+}
+
+// Fungsi 9: mencari satu tiket berdasarkan ID, hasilnya tiket atau undefined jika tidak ada
+function findTicketById(tickets: Ticket[], id: string): Ticket | undefined {
+  // ID dirapikan dan diubah ke huruf besar agar pencarian tidak peka huruf besar/kecil
+  const keyword: string = id.trim().toUpperCase();
+
+  // find mengembalikan tiket pertama yang cocok
+  return tickets.find((ticket) => ticket.id === keyword);
+}
+
+// Fungsi 10: membaca satu tiket berdasarkan ID yang diinput kasir (Read - detail)
+function readTicketById(tickets: Ticket[]): void {
+  // jika data masih kosong, tidak perlu meminta ID
+  if (tickets.length === 0) {
+    console.log("No ticket data yet.\n");
+    return;
+  }
+
+  const id: string = readlineSync.question("Enter ticket ID (example: TKT-001): ");
+
+  // ID yang kosong ditolak
+  if (id.trim() === "") {
+    console.log("ID cannot be empty!\n");
+    return;
+  }
+
+  // mencari tiket berdasarkan ID
+  const ticket: Ticket | undefined = findTicketById(tickets, id);
+
+  // jika tidak ditemukan, tampilkan pesan
+  if (ticket === undefined) {
+    console.log(`Ticket with ID ${id.trim().toUpperCase()} was not found.\n`);
+    return;
+  }
+
+  // jika ditemukan, tampilkan detailnya
+  showTicketDetail(ticket);
+}
+
+// Fungsi 11: menampilkan submenu Read dan menjalankan pilihannya sampai pengguna kembali
+function showReadMenu(tickets: Ticket[]): void {
+  let isBack: boolean = false; // selama false, submenu terus ditampilkan
+
+  // perulangan submenu: berhenti jika pengguna memilih 0 (kembali)
+  while (!isBack) {
+    console.log("--- View Tickets ---");
+    console.log("1. All tickets");
+    console.log("2. Ticket detail by ID");
+    console.log("0. Back to main menu");
+    const input: string = readlineSync.question("Choose (0-2): ").trim();
+
+    // menjalankan fitur Read sesuai pilihan submenu
+    switch (input) {
+      case "1":
+        // tampilkan semua tiket
+        showTicketList(tickets);
+        break;
+      case "2":
+        // tampilkan detail satu tiket berdasarkan ID
+        readTicketById(tickets);
+        break;
+      case "0":
+        isBack = true; // perulangan submenu berhenti
+        console.log("");
+        break;
+      default:
+        // input selain 0, 1, atau 2 ditolak
+        console.log("Invalid input! Enter a number between 0 and 2.\n");
+        break;
+    }
+  }
 }
 
 // Fungsi 6: tambah tiket baru (create)
@@ -199,15 +318,10 @@ function addTicket(tickets: Ticket[]): void {
   console.log(`Ticket added! ID: ${newId}, Total: ${formatRupiah(newTicket.totalPrice)}\n`);
 }
 
+// ---------- DATA ----------
 
-// 5 data contoh supaya menu "lihat" ada isinya
-const ticketList: Ticket[] = [
-  { id: "TKT-001", movieTitle: "Laskar Pelangi", studioType: "Reguler", quantity: 2, totalPrice: calculateTotal("Reguler", 2), isPaid: true },
-  { id: "TKT-002", movieTitle: "Pengabdi Setan", studioType: "VIP", quantity: 1, totalPrice: calculateTotal("VIP", 1), isPaid: true },
-  { id: "TKT-003", movieTitle: "Dilan 1990", studioType: "Sweetbox", quantity: 2, totalPrice: calculateTotal("Sweetbox", 2), isPaid: false },
-  { id: "TKT-004", movieTitle: "Kuntilanak", studioType: "Reguler", quantity: 5, totalPrice: calculateTotal("Reguler", 5), isPaid: true },
-  { id: "TKT-005", movieTitle: "Warkop DKI", studioType: "VIP", quantity: 3, totalPrice: calculateTotal("VIP", 3), isPaid: false },
-];
+// penyimpanan data di memori (array), awalnya kosong dan hilang saat program berhenti
+const ticketList: Ticket[] = [];
 
 // ---------- PROGRAM UTAMA ----------
 
@@ -229,28 +343,29 @@ function main(): void {
 
     // jalankan sesuai menu yang dipilih
     switch (choice) {
-      default:
-        // menu belum diimplementasikan, kasih pesan saja
-        console.log("The menu is not yet available.\n");
-        break;
       case 1:
         addTicket(ticketList);
         break;
       case 2:
-        showTicketList(ticketList);
+        // Read: buka submenu (semua tiket / detail berdasarkan ID)
+        showReadMenu(ticketList);
         break;
       case 3:
-        console.log("The ticket modification feature is not yet available (Progress 5).\n");
+        console.log("The edit ticket feature is not yet available (Progress 5).\n");
         break;
       case 4:
         console.log("The delete ticket feature is not yet available (Progress 5).\n");
         break;
       case 5:
-        console.log("The ticket search feature is not yet available (Progress 6).\n");
+        console.log("The search ticket feature is not yet available (Progress 6).\n");
         break;
       case 0:
         console.log("Thank you, see you later!");
         isRunning = false; // loop berhenti
+        break;
+      default:
+        // menu belum diimplementasikan, kasih pesan saja
+        console.log("The menu is not yet available.\n");
         break;
     }
   }
