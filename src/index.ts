@@ -1,32 +1,33 @@
 // ===================================================
+// CinemaCashier - Progress 2: kerangka menu utama
 // Aplikasi kasir tiket bioskop berbasis console (TypeScript)
 // ===================================================
 
-// mengimpor library untuk membaca input dari keyboard secara sinkron
+// library buat baca input dari keyboard (sinkron, jadi gampang dipakai di loop)
 import * as readlineSync from "readline-sync";
 
 // ---------- STRUKTUR DATA ----------
 
-// bentuk data satu tiket (entitas utama program)
+// bentuk data satu tiket (ini entitas utama program kita)
 interface Ticket {
-  id: string;           // kode unik tiket, contoh: TKT-001
-  movieTitle: string;   // judul film yang ditonton
-  studioType: string;   // jenis studio: Reguler / Sweetbox / VIP
-  quantity: number;     // jumlah tiket yang dibeli
-  totalPrice: number;   // total harga, dihitung otomatis oleh calculateTotal()
-  isPaid: boolean;      // true jika sudah lunas
+  id: string;            // kode unik tiket, contoh: TKT-001
+  movieTitle: string;     // film yang ditonton
+  studioType: string;   // Reguler / Sweetbox / VIP
+  quantity: number;   // banyak tiket yang dibeli
+  totalPrice: number;    // dihitung otomatis lewat calculateTotal()
+  isPaid: boolean;   // true kalau sudah lunas
 }
 
 // ---------- FUNGSI ----------
 
-// Fungsi 1: menghitung total harga tiket, mengembalikan number
+// Fungsi 1: hitung total harga tiket, hasilnya berupa number
 function calculateTotal(studioType: string, quantity: number): number {
-  // jika jumlah tidak valid, langsung kembalikan 0
+  // kalau jumlah nggak masuk akal, langsung balikin 0
   if (quantity <= 0 || Number.isNaN(quantity)) {
     return 0;
   }
 
-  // harga per tiket ditentukan berdasarkan jenis studio
+  // harga per tiket ditentukan dari jenis studio
   let ticketPrice: number;
   switch (studioType) {
     case "Reguler":
@@ -39,14 +40,14 @@ function calculateTotal(studioType: string, quantity: number): number {
       ticketPrice = 100000;
       break;
     default:
-      // jenis studio tidak dikenal
+      // studio tidak dikenal
       return 0;
   }
 
   // total = harga satuan x jumlah tiket
   let total: number = ticketPrice * quantity;
 
-  // pembelian 5 tiket atau lebih mendapat diskon 10%
+  // beli 5 tiket atau lebih dapat diskon 10%
   if (quantity >= 5) {
     total -= total * 0.1;
   }
@@ -54,12 +55,12 @@ function calculateTotal(studioType: string, quantity: number): number {
   return total;
 }
 
-// Fungsi 2: mengubah angka menjadi format rupiah, contoh 35000 menjadi "Rp35.000"
+// Fungsi 2: ubah angka jadi tulisan rupiah, contoh 35000 jadi "Rp35.000"
 function formatRupiah(amount: number): string {
   return "Rp" + amount.toLocaleString("id-ID");
 }
 
-// Fungsi 3: mencetak tampilan menu utama (tanpa nilai balik, sehingga void)
+// Fungsi 3: cetak tampilan menu utama (nggak ngembaliin apa-apa, jadi void)
 function showMenu(): void {
   console.log("=================================");
   console.log("        CINEMA CASHIER");
@@ -73,27 +74,27 @@ function showMenu(): void {
   console.log("---------------------------------");
 }
 
-// Fungsi 4: memeriksa apakah input menu valid (angka bulat 0 sampai 5), hasilnya true/false
+// Fungsi 4: cek apakah input menu valid (angka bulat 0 sampai 5), hasilnya true/false
 function validateMenuChoice(input: string): boolean {
-  // menghapus spasi di awal dan akhir input
+  // buang spasi di depan dan belakang
   const text: string = input.trim();
 
-  // input kosong dianggap tidak valid
+  // input kosong dianggap salah
   if (text === "") {
     return false;
   }
 
-  // jika bukan angka (misalnya huruf), dianggap tidak valid
+  // kalau bukan angka (misal huruf), dianggap salah
   const value: number = Number(text);
   if (Number.isNaN(value)) {
     return false;
   }
 
-  // harus bilangan bulat dan berada di rentang menu
+  // harus bulat dan ada di rentang menu
   return Number.isInteger(value) && value >= 0 && value <= 5;
 }
 
-// Fungsi 5: menyesuaikan teks agar tepat selebar kolom (dipotong jika terlalu panjang)
+// Fungsi 7: menyesuaikan teks agar tepat selebar kolom (dipotong jika terlalu panjang)
 function formatCell(text: string, width: number): string {
   // jika teks lebih panjang dari kolom, potong dan beri tanda "..."
   if (text.length > width - 1) {
@@ -104,15 +105,15 @@ function formatCell(text: string, width: number): string {
   return text.padEnd(width, " ");
 }
 
-// Fungsi 6: menampilkan semua tiket dalam bentuk tabel (Read - semua data)
+// Fungsi 5: tampilkan semua tiket pakai perulangan
 function showTicketList(tickets: Ticket[]): void {
-  // jika data masih kosong, tampilkan pesan lalu berhenti
+  // kalau datanya kosong, kasih pesan saja
   if (tickets.length === 0) {
     console.log("No ticket data yet.\n");
     return;
   }
 
-  let totalIncome: number = 0; // dijumlahkan sambil perulangan berjalan
+  let totalIncome: number = 0; // dijumlahkan sambil looping
 
   // mencetak judul tabel
   console.log("--- All Tickets ---");
@@ -133,9 +134,9 @@ function showTicketList(tickets: Ticket[]): void {
     const status: string = ticket.isPaid ? "Paid" : "Not Paid";
     let note: string = "";
 
-    // memeriksa apakah tiket belum dibayar
+    // Cek apakah tiket belum dibayar
     if (!ticket.isPaid) {
-      // memeriksa apakah tagihannya besar
+      // Cek apakah tagihannya besar
       if (ticket.totalPrice > 100000) {
         note = " (Big bill!)";
       }
@@ -152,7 +153,7 @@ function showTicketList(tickets: Ticket[]): void {
         status +
         note
     );
-    totalIncome += ticket.totalPrice; // menambahkan ke total pendapatan
+    totalIncome += ticket.totalPrice; // tambahkan ke total
   }
 
   // mencetak ringkasan di bawah tabel
@@ -161,7 +162,7 @@ function showTicketList(tickets: Ticket[]): void {
   console.log(`Total Income: ${formatRupiah(totalIncome)}\n`);
 }
 
-// Fungsi 7: menampilkan detail lengkap satu tiket
+// Fungsi 8: menampilkan detail lengkap satu tiket
 function showTicketDetail(ticket: Ticket): void {
   console.log("--- Ticket Detail ---");
   console.log(`ID           : ${ticket.id}`);
@@ -172,7 +173,7 @@ function showTicketDetail(ticket: Ticket): void {
   console.log(`Status       : ${ticket.isPaid ? "Paid" : "Not Paid"}\n`);
 }
 
-// Fungsi 8: mencari satu tiket berdasarkan ID, hasilnya tiket atau undefined jika tidak ada
+// Fungsi 9: mencari satu tiket berdasarkan ID, hasilnya tiket atau undefined jika tidak ada
 function findTicketById(tickets: Ticket[], id: string): Ticket | undefined {
   // ID dirapikan dan diubah ke huruf besar agar pencarian tidak peka huruf besar/kecil
   const keyword: string = id.trim().toUpperCase();
@@ -181,7 +182,7 @@ function findTicketById(tickets: Ticket[], id: string): Ticket | undefined {
   return tickets.find((ticket) => ticket.id === keyword);
 }
 
-// Fungsi 9: membaca satu tiket berdasarkan ID yang diinput kasir (Read - detail)
+// Fungsi 10: membaca satu tiket berdasarkan ID yang diinput kasir (Read - detail)
 function readTicketById(tickets: Ticket[]): void {
   // jika data masih kosong, tidak perlu meminta ID
   if (tickets.length === 0) {
@@ -210,7 +211,7 @@ function readTicketById(tickets: Ticket[]): void {
   showTicketDetail(ticket);
 }
 
-// Fungsi 10: menampilkan submenu Read dan menjalankan pilihannya sampai pengguna kembali
+// Fungsi 11: menampilkan submenu Read dan menjalankan pilihannya sampai pengguna kembali
 function showReadMenu(tickets: Ticket[]): void {
   let isBack: boolean = false; // selama false, submenu terus ditampilkan
 
@@ -244,18 +245,18 @@ function showReadMenu(tickets: Ticket[]): void {
   }
 }
 
-// Fungsi 11: menambah tiket baru (Create)
+// Fungsi 6: tambah tiket baru (create)
 function addTicket(tickets: Ticket[]): void {
   console.log("--- Add new Ticket ---");
 
-  // ID baru = nomor terbesar yang ada + 1
+  // ID baru = nomor terbesar +1
   let largestNumber: number = 0;
   for (const t of tickets) {
     largestNumber = Math.max(largestNumber, Number(t.id.replace("TKT-", "")));
   }
   const newId: string = "TKT-" + String(largestNumber + 1).padStart(3, "0");
 
-  // judul film, diulang sampai terisi
+  // judul film, ulangi sampai terisi
   let title: string;
   do {
     title = readlineSync.question("Movie title: ").trim();
@@ -264,7 +265,7 @@ function addTicket(tickets: Ticket[]): void {
     }
   } while (title === "");
 
-  // jenis studio, pilih 1 sampai 3
+  // studio, pilih 1-3
   const studioList: string[] = ["Reguler", "Sweetbox", "VIP"];
   let studio: string = "";
   do {
@@ -275,7 +276,7 @@ function addTicket(tickets: Ticket[]): void {
     }
   } while (studio === "");
 
-  // jumlah tiket, diperiksa bertahap: angka, bulat, lebih dari 0
+  // jumlah ticket, dicek bertahap: angka, bulat, lebih dari 0
   let quantity: number = 0;
   do {
     const value: number = Number(readlineSync.question("Number of tickets: "));
@@ -294,7 +295,7 @@ function addTicket(tickets: Ticket[]): void {
     }
   } while (quantity === 0);
 
-  // status pembayaran, jawab y atau n
+  // sudah bayar, y atau n
   let answer: string;
   let isAnswerValid: boolean;
   do {
@@ -305,7 +306,7 @@ function addTicket(tickets: Ticket[]): void {
     }
   } while (!isAnswerValid);
 
-  // menyusun objek tiket baru
+  // simpan tiket baru
   const newTicket: Ticket = {
     id: newId,
     movieTitle: title,
@@ -314,8 +315,6 @@ function addTicket(tickets: Ticket[]): void {
     totalPrice: calculateTotal(studio, quantity),
     isPaid: answer === "y",
   };
-
-  // menyimpan tiket baru ke array
   tickets.push(newTicket);
   console.log(`Ticket added! ID: ${newId}, Total: ${formatRupiah(newTicket.totalPrice)}\n`);
 }
@@ -328,14 +327,14 @@ const ticketList: Ticket[] = [];
 // ---------- PROGRAM UTAMA ----------
 
 function main(): void {
-  let isRunning: boolean = true; // selama true, menu terus ditampilkan
+  let isRunning: boolean = true; // selama true, menu terus muncul
 
-  // perulangan menu: berhenti jika pengguna memilih 0
+  // loop menu: berhenti kalau user pilih 0
   while (isRunning) {
     showMenu();
     const input: string = readlineSync.question("Choose menu (0-5): ");
 
-    // jika input tidak valid, tampilkan pesan lalu ulangi menu (program tidak berhenti)
+    // kalau input salah, kasih pesan lalu ulang menu (nggak crash)
     if (!validateMenuChoice(input)) {
       console.log("Invalid input! Enter a number between 0 and 5.\n");
       continue;
@@ -343,10 +342,9 @@ function main(): void {
 
     const choice: number = Number(input.trim());
 
-    // menjalankan fitur sesuai menu yang dipilih
+    // jalankan sesuai menu yang dipilih
     switch (choice) {
       case 1:
-        // Create: tambah tiket baru
         addTicket(ticketList);
         break;
       case 2:
@@ -364,15 +362,15 @@ function main(): void {
         break;
       case 0:
         console.log("Thank you, see you later!");
-        isRunning = false; // perulangan berhenti
+        isRunning = false; // loop berhenti
         break;
       default:
-        // pengaman untuk nilai yang tidak tertangani
+        // menu belum diimplementasikan, kasih pesan saja
         console.log("The menu is not yet available.\n");
         break;
     }
   }
 }
 
-// menjalankan program
+// jalankan program
 main();
