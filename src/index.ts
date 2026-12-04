@@ -318,10 +318,153 @@ function addTicket(tickets: Ticket[]): void {
   console.log(`Ticket added! ID: ${newId}, Total: ${formatRupiah(newTicket.totalPrice)}\n`);
 }
 
+// Fungsi untuk mengedit data tiket berdasarkan ID, field bisa dilewati dengan tekan Enter
+function editTicket(tickets: Ticket[]) : void {
+  console.log("--- Edit Ticket ---")
+
+  // Kalau belum ada data sama sekali, tidak ada yang bisa diedit, dan keluar dari fungsi
+  if (tickets.length === 0) {
+    console.log("No ticket data yet.\n")
+    return
+  }
+
+  // Ketik id tiket yang mau diubah
+  const id: string = readlineSync.question("Enter ticket ID to edit (example: TKT-001): ")
+
+  // trim() buat buang spasi di pinggir, kalau hasilnya kosong id ditolak dan fungsi berhenti
+  if (id.trim() === "") {
+    console.log("ID cannot be empty!\n")
+    return
+  }
+
+    const ticket: Ticket | undefined = findTicketById(tickets, id);
+
+    // jika undefined maka id tidak cocok dengan tiket manapun, akan muncul pesan lalu berhenti
+    if (ticket === undefined) {
+    console.log(`Ticket with ID ${id.trim().toUpperCase()} was not found.\n`)
+    return
+  }
+
+  // untuk menampilkan data lama agar kasir bisa melihat data apa yang diubah
+  console.log("Current data:")
+  showTicketDetail(ticket)
+  console.log("Press Enter on any field to keep its current value.\n")
+
+  // ----- FIELD 1: judul film -----
+
+  // tampilkan nilai lama di dalam kurung untuk petunjuk, lalu baca input baru
+  const newTitle: string = readlineSync
+    .question(`Movie title [${ticket.movieTitle}]: `)
+    .trim()
+
+  // jika kosong dilewati dan nilai lama tetap dipakai
+  if (newTitle !== "") {
+    ticket.movieTitle = newTitle
+  }
+
+  // ----- FIELD 2: jenis studio -----
+
+  // daftar studio yang valid, urutannya sesuai nomor pilihan 1 sampai 3
+  const studioList: string[] = ["Reguler", "Sweetbox", "VIP"]
+  let isStudioDone: boolean = false // jika input salah, pertanyaan studio diulang
+
+  // ulangi sampai kasir memilih studio yang valid atau mengosongkan input
+  while (!isStudioDone) {
+    // baca input pilihan studio dan tampilkan studio lama sebagai petunjuk
+    const studioInput: string = readlineSync
+      .question(`Studio (1 Reguler, 2 Sweetbox, 3 VIP) [${ticket.studioType}]: `)
+      .trim()
+
+    // input kosong = skip, jadi tetap dengan studio lama
+    if (studioInput === "") {
+      isStudioDone = true
+    } else {
+      // ubah teks menjadi angka, lalu ambil studio dari daftar
+      // jika nomor di luar 1-3 atau bukan angka, hasilnya undefined sehingga jadi "" lewat tanda ||
+      const selectedStudio: string = studioList[Number(studioInput) - 1] || ""
+
+      if (selectedStudio === "") {
+        // jika pilihan tidak valid tampilkan pesan, perulangan jalan lagi
+        console.log("Choose 1, 2, or 3!")
+      } else {
+        // jika pilihan valid maka simpan studio baru
+        ticket.studioType = selectedStudio
+        isStudioDone = true
+      }
+    }
+  }
+
+  // ----- FIELD 3: jumlah tiket -----
+
+  let isQuantityDone: boolean = false; // selama false, pertanyaan jumlah diulang
+
+  // ulangi sampai jumlah valid atau kosong
+  while (!isQuantityDone) {
+    // baca input jumlah dan tampilkan jumlah lama sebagai petunjuk
+    const quantityInput: string = readlineSync
+      .question(`Number of tickets [${ticket.quantity}]: `)
+      .trim()
+
+    // input kosong harus dicek lebih dulu karena Number("") bernilai 0 dan akan salah dibaca sebagai angka
+    if (quantityInput === "") {
+      isQuantityDone = true // skip, jumlah lama tetap dipakai
+    } else {
+      const value: number = Number(quantityInput) // ubah teks menjadi angka
+
+      // validasi bertahap sama seperti saat menambah tiket: angka, bulat, lebih dari 0
+      if (Number.isNaN(value)) {
+        console.log("Must be a number!")
+      } else if (!Number.isInteger(value)) {
+        console.log("Must be a whole number!")
+      } else if (value <= 0) {
+        console.log("Must be greater than 0!")
+      } else {
+        // jika semua validasi lolos maka jumlah baru akan disimpan
+        ticket.quantity = value
+        isQuantityDone = true
+      }
+    }
+  }
+
+  // ----- FIELD 4: status pembayaran -----
+
+  // status lama ditampilkan sebagai petunjuk
+  const oldPaid: string = ticket.isPaid ? "y" : "n"
+  let isPaidDone: boolean = false // selama false, pertanyaan status diulang
+
+  // ulangi sampai jawaban valid (y/n) atau kosong
+  while (!isPaidDone) {
+    // baca jawaban, buang spasi, dan ubah ke huruf kecil agar "Y" dan "y" dianggap sama
+    const paidInput: string = readlineSync
+      .question(`Already paid? (y/n) [${oldPaid}]: `)
+      .trim()
+      .toLowerCase()
+
+    if (paidInput === "") {
+      isPaidDone = true; // skip, status lama tetap dipakai
+    } else if (paidInput === "y" || paidInput === "n") {
+      ticket.isPaid = paidInput === "y" // true jika "y", false jika "n"
+      isPaidDone = true
+    } else {
+      console.log("Answer y or n!") // jawaban selain y/n ditolak dan akan tanya lagi
+    }
+  }
+
+  // ----- HITUNG ULANG TOTAL -----
+
+  // karena studio atau jumlah mungkin berubah, jadi totalPrice dihitung ulang agar selalu konsisten
+  ticket.totalPrice = calculateTotal(ticket.studioType, ticket.quantity)
+
+  // tampilkan data terbaru sebagai konfirmasi bahwa perubahan sudah tersimpan
+  // (objek ticket berasal dari array, jadi mengubahnya otomatis mengubah data di array)
+  console.log("\nTicket updated!")
+  showTicketDetail(ticket)
+}
+
 // ---------- DATA ----------
 
 // penyimpanan data di memori (array), awalnya kosong dan hilang saat program berhenti
-const ticketList: Ticket[] = [];
+const ticketList: Ticket[] = []
 
 // ---------- PROGRAM UTAMA ----------
 
@@ -331,12 +474,12 @@ function main(): void {
   // loop menu: berhenti kalau user pilih 0
   while (isRunning) {
     showMenu();
-    const input: string = readlineSync.question("Choose menu (0-5): ");
+    const input: string = readlineSync.question("Choose menu (0-5): ")
 
     // kalau input salah, kasih pesan lalu ulang menu (nggak crash)
     if (!validateMenuChoice(input)) {
-      console.log("Invalid input! Enter a number between 0 and 5.\n");
-      continue;
+      console.log("Invalid input! Enter a number between 0 and 5.\n")
+      continue
     }
 
     const choice: number = Number(input.trim());
@@ -351,7 +494,7 @@ function main(): void {
         showReadMenu(ticketList);
         break;
       case 3:
-        console.log("The edit ticket feature is not yet available (Progress 5).\n");
+        editTicket(ticketList)
         break;
       case 4:
         console.log("The delete ticket feature is not yet available (Progress 5).\n");
