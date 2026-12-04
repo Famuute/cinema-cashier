@@ -461,6 +461,80 @@ function editTicket(tickets: Ticket[]) : void {
   showTicketDetail(ticket)
 }
 
+// Fungsi untuk menghapus tiket berdasarkan id-nya, dengan konfirmasi (y/n)
+function deleteTicket (tickets: Ticket[]) : void {
+  console.log("---Delete Ticket---")
+
+  // Kalau belum ada data sama sekali, tidak ada yang bisa dihapus, dan keluar dari fungsi
+  if (tickets.length === 0) {
+    console.log("No ticket data yet.\n")
+    return
+  }
+
+  // minta kasir untuk menginput ID
+  const id: string = readlineSync.question("Enter ticket ID to delete (example: TKT-001): ")
+
+  if (id.trim() === "") {
+    console.log("ID cannot be empty!\n")
+    return
+  }
+
+  const keyword: string = id.trim().toUpperCase()
+
+  // findIndex mengembalikan posisi (indeks) tiket pertama yang cocok, atau -1 jika tidak ada
+  // indeks dibutuhkan karena splice bekerja berdasarkan posisi, bukan berdasarkan objek
+  const index: number = tickets.findIndex((ticket) => ticket.id === keyword)
+
+  // -1 berarti id tidak ada, kemudian ada pesan
+  if (index === -1) {
+    console.log(`Ticket with ID ${keyword} was not found. No data was deleted.\n`)
+    return
+  }
+
+  // ambil tiket yang mau dihapus lewat indeksnya agar detailnya bisa ditampilkan sebelum konfirmasi
+  const ticket: Ticket = tickets[index]
+
+  // tampilkan data tiket supaya yakin tiket yang dipilih sudah benar
+  console.log("Ticket to be deleted:")
+  showTicketDetail(ticket)
+
+  // ----- KONFIRMASI -----
+
+  let answer: string // menyimpan jawaban konfirmasi dari kasir
+  let isAnswerValid: boolean // true jika jawaban adalah y/n
+
+  // ulangi pertanyaan sampai kasir menjawab y/n
+  do {
+    // baca jawaban, buang spasi, dan ubah ke huruf kecil agar "Y" dan "y" dianggap sama
+    answer = readlineSync
+      .question(`Are you sure you want to delete ${ticket.id}? (y/n): `)
+      .trim()
+      .toLowerCase()
+
+    // jawaban dianggap valid hanya jika persis "y" atau "n"
+    isAnswerValid = answer === "y" || answer === "n"
+
+    // jika jawaban tidak valid, beri tahu kasir lalu mengulang pertanyaan
+    if (!isAnswerValid) {
+      console.log("Answer y or n!")
+    }
+  } while (!isAnswerValid)
+
+  // jika kasir menjawab "n", penghapusan dibatalkan dan data tetap utuh
+  if (answer === "n") {
+    console.log("Delete cancelled. The ticket was not deleted.\n")
+    return
+  }
+
+  // ----- HAPUS DATA -----
+
+  // splice(index, 1) membuang 1 elemen pada posisi index langsung dari array asli
+  tickets.splice(index, 1)
+
+  // tampilkan konfirmasi berhasil dan sisa jumlah tiket yang ada di array
+  console.log(`Ticket ${ticket.id} deleted successfully. Remaining tickets: ${tickets.length}\n`)
+}
+
 // ---------- DATA ----------
 
 // penyimpanan data di memori (array), awalnya kosong dan hilang saat program berhenti
@@ -497,7 +571,7 @@ function main(): void {
         editTicket(ticketList)
         break;
       case 4:
-        console.log("The delete ticket feature is not yet available (Progress 5).\n");
+        deleteTicket(ticketList)
         break;
       case 5:
         console.log("The search ticket feature is not yet available (Progress 6).\n");
