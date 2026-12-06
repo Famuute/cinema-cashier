@@ -105,7 +105,7 @@ function formatCell(text: string, width: number): string {
 }
 
 // Fungsi 5: tampilkan semua tiket pakai perulangan
-function showTicketList(tickets: Ticket[]): void {
+function showTicketList(tickets: Ticket[], title: string = "All Tickets"): void {
   // kalau datanya kosong, kasih pesan saja
   if (tickets.length === 0) {
     console.log("No ticket data yet.\n");
@@ -115,7 +115,7 @@ function showTicketList(tickets: Ticket[]): void {
   let totalIncome: number = 0; // dijumlahkan sambil looping
 
   // mencetak judul tabel
-  console.log("--- All Tickets ---");
+  console.log(`--- ${title} ---`);
   console.log(
     formatCell("No", 4) +
       formatCell("ID", 10) +
@@ -535,6 +535,90 @@ function deleteTicket (tickets: Ticket[]) : void {
   console.log(`Ticket ${ticket.id} deleted successfully. Remaining tickets: ${tickets.length}\n`)
 }
 
+
+// Fungsi untuk meminta pilihan angka 0 sampai max, diulang sampai input valid
+function askChoice(question: string, max: number): number {
+  let choice: number = -1; // -1 berarti belum ada pilihan yang valid
+
+  // ulangi sampai pilihan berupa bilangan bulat di rentang 0 sampai max
+  while (choice === -1) {
+    const input: string = readlineSync.question(question).trim();
+    const value: number = Number(input);
+
+    // input kosong dicek lebih dulu karena Number("") bernilai 0
+    if (input === "" || Number.isNaN(value) || !Number.isInteger(value) || value < 0 || value > max) {
+      console.log(`Invalid input! Enter a number between 0 and ${max}.`);
+    } else {
+      choice = value;
+    }
+  }
+
+  return choice;
+}
+
+// Fungsi untuk memeriksa apakah satu tiket cocok dengan semua kriteria pencarian
+function matchesSearch(ticket: Ticket, keyword: string, studio: string, statusChoice: number): boolean {
+  // keyword (sudah huruf kecil) dicari di judul film dan ID, kosong berarti semua cocok
+  const isKeywordMatch: boolean =
+    keyword === "" ||
+    ticket.movieTitle.toLowerCase().includes(keyword) ||
+    ticket.id.toLowerCase().includes(keyword);
+
+  // filter studio: teks kosong berarti semua studio
+  const isStudioMatch: boolean = studio === "" || ticket.studioType === studio;
+
+  // filter status: 0 = semua, 1 = sudah dibayar, 2 = belum dibayar
+  let isStatusMatch: boolean = true;
+  if (statusChoice === 1) {
+    isStatusMatch = ticket.isPaid;
+  } else if (statusChoice === 2) {
+    isStatusMatch = !ticket.isPaid;
+  }
+
+  // tiket cocok hanya jika ketiga kriteria terpenuhi
+  return isKeywordMatch && isStudioMatch && isStatusMatch;
+}
+
+// Fungsi untuk mencari tiket berdasarkan keyword (tidak peka huruf besar/kecil) dan filter studio serta status
+function searchTickets(tickets: Ticket[]): void {
+  console.log("--- Search Ticket ---");
+
+  // kalau belum ada data sama sekali, tidak ada yang bisa dicari
+  if (tickets.length === 0) {
+    console.log("No ticket data yet.\n");
+    return;
+  }
+
+  // keyword boleh dikosongkan (Enter) jika hanya ingin memakai filter
+  const keyword: string = readlineSync
+    .question("Keyword (movie title or ID, press Enter to skip): ")
+    .trim()
+    .toLowerCase();
+
+  // filter 1: jenis studio, 0 berarti semua studio
+  const studioList: string[] = ["Reguler", "Sweetbox", "VIP"];
+  const studioChoice: number = askChoice("Studio filter (0 All, 1 Reguler, 2 Sweetbox, 3 VIP): ", 3);
+  const studio: string = studioChoice === 0 ? "" : studioList[studioChoice - 1];
+
+  // filter 2: status pembayaran, 0 berarti semua status
+  const statusChoice: number = askChoice("Status filter (0 All, 1 Paid, 2 Not Paid): ", 2);
+
+  // filter menyaring array dan menghasilkan array baru berisi tiket yang cocok saja
+  const results: Ticket[] = tickets.filter((ticket) =>
+    matchesSearch(ticket, keyword, studio, statusChoice)
+  );
+
+  // jika tidak ada yang cocok, tampilkan pesan lalu berhenti
+  if (results.length === 0) {
+    console.log("No tickets matched your search.\n");
+    return;
+  }
+
+  // tampilkan jumlah hasil lalu daftar tiket yang cocok
+  console.log(`\nFound ${results.length} ticket(s).`);
+  showTicketList(results, "Search Results");
+}
+
 // ---------- DATA ----------
 
 // penyimpanan data di memori (array), awalnya kosong dan hilang saat program berhenti
@@ -574,7 +658,7 @@ function main(): void {
         deleteTicket(ticketList)
         break;
       case 5:
-        console.log("The search ticket feature is not yet available (Progress 6).\n");
+        searchTickets(ticketList)
         break;
       case 0:
         console.log("Thank you, see you later!");
