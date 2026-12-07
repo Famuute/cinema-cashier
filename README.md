@@ -22,5 +22,5 @@ Cinema Cashier is a Typescript based application designed to help cinema cashier
 | No | Nama | NIM | GitHub | Feature / Code Sections | Pull Request |
 |:---|:-----|:----|:-------|:------------------------|:-------------|
 | 1 | Habiburrahman Al Ghiffary | 263140707111011 | [@Famuute](https://github.com/Famuute) | Repository setup, README, Read Feature, Search Feature | [#29](https://github.com/Famuute/cinema-cashier/pull/29) |
-| 2 | Athailla Azrial Abbas | 263140707111110 | [@athaabbas](https://github.com/athaabbas) | Update Feature, Delete Feature, Report (Part A, 3.1, Screenshot 6) | [#24](https://github.com/Famuute/cinema-cashier/pull/24) |
-| 3 | Ahmad Saifur Ridho | 263140707111048 | [@saifurido](https://github.com/saifurido) | Create Initial Structure, Create Feature, Validation Feature, Calculate Total Function, Flowchart (Progress 5 and 6), Report (Progress 4) | [#16](https://github.com/Famuute/cinema-cashier/pull/16)
+| 2 | Athailla Azrial Abbas | 263140707111110 | [@athaabbas](https://github.com/athaabbas) | Update Feature, Delete Feature, Report (Part A, 3.1, Screenshot 6) | [#28](https://github.com/Famuute/cinema-cashier/pull/28) |
+| 3 | Ahmad Saifur Ridho | 263140707111048 | [@saifurido](https://github.com/saifurido) | Create Initial Structure, Create Feature, Validation Feature, Calculate Total Function, Flowchart (Progress 5 and 6), Report (Progress 4) | [#26](https://github.com/Famuute/cinema-cashier/pull/26)
