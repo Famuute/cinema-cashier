@@ -112,7 +112,8 @@ function showTicketList(tickets: Ticket[], title: string = "All Tickets"): void 
     return;
   }
 
-  let totalIncome: number = 0; // dijumlahkan sambil looping
+  let totalIncome: number = 0; // dijumlahkan hanya dari tiket paid
+  let paidCount: number = 0; //jumlah transaksi Paid
 
   // mencetak judul tabel
   console.log(`--- ${title} ---`);
@@ -152,13 +153,26 @@ function showTicketList(tickets: Ticket[], title: string = "All Tickets"): void 
         status +
         note
     );
-    totalIncome += ticket.totalPrice; // tambahkan ke total
+
+    if (ticket.isPaid) {
+      totalIncome += ticket.totalPrice; // tambahkan ke total
+      paidCount++; // hitung transaksi yang sudah lunas
+    }
   }
+
+  const totalTickets: number = tickets.reduce(
+    (total, ticket) => total + ticket.quantity, 0
+  );
+
+  const notPaidCount: number = tickets.length - paidCount;
 
   // mencetak ringkasan di bawah tabel
   console.log("-".repeat(80));
-  console.log(`Total tickets: ${tickets.length}`);
-  console.log(`Total Income: ${formatRupiah(totalIncome)}\n`);
+  console.log(`Total transactions       : ${tickets.length}`);
+  console.log(`Paid transactions        : ${paidCount}`);
+  console.log(`Not Paid transactions    : ${notPaidCount}`);
+  console.log(`Total tickets            : ${totalTickets}`);
+  console.log(`Total Income(Paid)       : ${formatRupiah(totalIncome)}\n`);
 }
 
 // Fungsi 8: menampilkan detail lengkap satu tiket
